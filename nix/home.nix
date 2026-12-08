@@ -1,5 +1,9 @@
 # User-level config (home-manager).
 { pkgs, ... }:
+let
+  onePasswordAgent = "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+  sshKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDlO42UhHAKoxXN7ek6V1uMPjCW8uIqeghGFM4Xq/bw8X+f80YLcQD86Mf0acKwQvkKmSloKO+jPohtc6A39s9ErSR/DXUuY+PsPlkDeWxKKPG4/SH6wxRy9l79EpN+mic2tInR532boBOJ3CcufzTGQydenlKf8Qcr4101f0HwDv1ZZqMwGF+qYx3F6P9UO1ZoYkvIRz4BluB8D97thJW2Ht0tfpRLXiJfHyoHikClzNUqcawiYwD0KSADJi9KQEWii/9xL+U4t9qcW0onZcUEhftjGOTeBwhiHKrwmrXnROuwB162NMy1S3BK24zcjwKK/A9INogwCTEXNk0ZMOdwhBpVoLN/KJfU9u//4eTChJK3/7XCxeujlTNfxbxFbB8ITOfGQTzrMg1x4Ztun4TpIJB2nItnkm0XfrF8nTwZoohl36bsZDw/6nx6LHNR/jYw945raZYeTVxx0RokEQMc1QU7frjN1RDP75PrDWXDJSK7i1P9KPn73fQy6gX+t10=";
+in
 {
   home.username = "justas";
   home.homeDirectory = "/Users/justas";
@@ -44,9 +48,28 @@
     };
   };
 
+  # SSH keys live in 1Password; its agent serves them.
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings = {
+      "*" = {
+        IdentityAgent = "\"${onePasswordAgent}\"";
+        GSSAPIAuthentication = "no";
+      };
+    };
+  };
+
   programs.git = {
     enable = true;
     lfs.enable = true;
+    # Commits are signed with the SSH key through 1Password.
+    signing = {
+      format = "ssh";
+      key = sshKey;
+      signByDefault = true;
+      signer = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+    };
     settings.user = {
       name = "Justas Stankevicius";
       email = "juuuuuustas@gmail.com";

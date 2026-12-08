@@ -73,6 +73,15 @@ in
     shell = pkgs.fish;
   };
 
+  security.pam.services.sudo_local.touchIdAuth = true;
+
+  networking.applicationFirewall = {
+    enable = true;
+    enableStealthMode = true; # don't answer pings/probes
+  };
+
+  environment.variables.HOMEBREW_NO_ANALYTICS = "1";
+
   # Puts fish in /etc/shells and sets up the Nix environment for it.
   programs.fish.enable = true;
 
@@ -173,6 +182,7 @@ in
   system.activationScripts.postActivation.text = ''
     echo "applying keyboard modifier remaps (take effect after re-login)..."
     sudo -u ${user} mkdir -p /Users/${user}/Desktop/screenshots
+    if [ -x /opt/homebrew/bin/brew ]; then sudo -u ${user} /opt/homebrew/bin/brew analytics off; fi
     ${writeRemaps}
   '';
 
